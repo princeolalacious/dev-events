@@ -1,16 +1,37 @@
 import type { NextConfig } from "next";
 
-const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim().replace(/\/+$/, "");
-const posthogAssetsHost = posthogHost?.replace(".i.posthog.com", "-assets.i.posthog.com");
+const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim().replace(
+  /\/+$/,
+  "",
+);
+const posthogAssetsHost = posthogHost?.replace(
+  ".i.posthog.com",
+  "-assets.i.posthog.com",
+);
 
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
+    ],
+  },
   ...(posthogHost && posthogAssetsHost
     ? {
         skipTrailingSlashRedirect: true,
         async rewrites() {
           return [
-            { source: "/ingest/static/:path*", destination: `${posthogAssetsHost}/static/:path*` },
-            { source: "/ingest/array/:path*", destination: `${posthogAssetsHost}/array/:path*` },
+            {
+              source: "/ingest/static/:path*",
+              destination: `${posthogAssetsHost}/static/:path*`,
+            },
+            {
+              source: "/ingest/array/:path*",
+              destination: `${posthogAssetsHost}/array/:path*`,
+            },
             { source: "/ingest/:path*", destination: `${posthogHost}/:path*` },
           ];
         },

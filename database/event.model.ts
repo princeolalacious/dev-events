@@ -44,8 +44,9 @@ function normalizeTime(value: string): string {
   const trimmedValue = value.trim();
   if (/^all day$/i.test(trimmedValue)) return "All day";
 
-  const match =
-    /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i.exec(trimmedValue);
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i.exec(
+    trimmedValue,
+  );
   if (!match) {
     throw new Error("Event time must be HH:mm or h:mm AM/PM.");
   }
