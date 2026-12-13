@@ -3,16 +3,41 @@ import { v2 as cloudinary } from "cloudinary";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Event } from "@/database/event.model";
 
+function getStringValues(formData: FormData, name: string): string[] | null {
+  const values = formData.getAll(name);
+  const strings = values.filter(
+    (value): value is string => typeof value === "string",
+  );
+  return strings.length === values.length ? strings : null;
+}
+
 export async function POST(req: NextRequest) {
   try {
     await connectToDatabase();
     const formData = await req.formData();
 
+    const agenda = getStringValues(formData, "agenda");
+    const tags = getStringValues(formData, "tags");
+    if (agenda === null || tags === null) {
+      return NextResponse.json(
+        { message: "Agenda and tags must be text fields." },
+        { status: 400 },
+      );
+    }
+
     let event;
 
     try {
-      event = Object.fromEntries(formData.entries());
-    } catch (e) {
+      event = {
+        ...Object.fromEntries(
+          [...formData.entries()].filter(
+            ([key]) => !["image", "agenda", "tags"].includes(key),
+          ),
+        ),
+        agenda,
+        tags,
+      };
+    } catch {
       return NextResponse.json(
         { message: "invalid Json data format" },
         { status: 400 },
@@ -39,25 +64,52 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    await new Event(event).validate({ pathsToSkip: ["image"] });
+
     const file = imageField;
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const uploadResult = await new Promise((resolve, reject) => {
+    const uploadResult = await new Promise<{
+      secure_url: string;
+      public_id: string;
+    }>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           { resource_type: "image", folder: "DevEvent" },
-          (error: unknown, result: { secure_url: string } | undefined) => {
-            if (error) return reject(error);
+          (error, result) => {
+            if (error) {
+              reject(error);
+              return;
+            }
+            if (!result) {
+              reject(new Error("Cloudinary upload returned no result."));
+              return;
+            }
             resolve(result);
           },
         )
         .end(buffer);
     });
 
-    event.image = (uploadResult as { secure_url: string }).secure_url;
+    const createdEvent = await Event.create({
+      ...event,
+      image: uploadResult.secure_url,
+    }).catch(async (error: unknown) => {
+      try {
+        const deletion = await cloudinary.uploader.destroy(
+          uploadResult.public_id,
+          { resource_type: "image" },
+        );
+        if (deletion.result !== "ok" && deletion.result !== "not found") {
+          console.error("Failed to delete uploaded event image.", deletion);
+        }
+      } catch (cleanupError) {
+        console.error("Failed to delete uploaded event image.", cleanupError);
+      }
+      throw error;
+    });
 
-    const createdEvent = await Event.create(event);
     return NextResponse.json(
       { message: "Event created successfully", event: createdEvent },
       { status: 201 },

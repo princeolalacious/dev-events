@@ -107,12 +107,19 @@ const eventSchema = new Schema<EventRecord>(
   { timestamps: true },
 );
 
-// Generate the required slug before Mongoose runs its built-in validators.
+// Normalize event fields before Mongoose runs its built-in validators.
 eventSchema.pre("validate", function () {
   if (this.isNew || this.isModified("title")) {
     if (typeof this.title === "string" && this.title.trim()) {
       this.slug = slugify(this.title);
     }
+  }
+
+  if (typeof this.date === "string" && this.date.trim()) {
+    this.date = normalizeDate(this.date);
+  }
+  if (typeof this.time === "string" && this.time.trim()) {
+    this.time = normalizeTime(this.time);
   }
 });
 
@@ -124,10 +131,6 @@ eventSchema.pre("save", function () {
       throw new Error("Event title must produce a valid URL slug.");
     }
   }
-
-  // Store dates as ISO timestamps and clock times in 24-hour HH:mm format.
-  this.date = normalizeDate(this.date);
-  this.time = normalizeTime(this.time);
 });
 
 export const Event: Model<EventRecord> =
