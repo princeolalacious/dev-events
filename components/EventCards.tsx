@@ -3,16 +3,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import posthog from "posthog-js";
+import type { FeaturedEvent } from "@/types/event";
 
-interface props {
-  title: string;
-  image: string;
-  slug: string;
-  location: string;
-  date: string;
-  time: string;
-}
-const EventCards = ({ title, image, slug, location, date, time }: props) => {
+const EventCards = ({
+  title,
+  image,
+  slug,
+  location,
+  date,
+  time,
+}: FeaturedEvent) => {
   return (
     <Link
       href={`/events/${slug}`}
@@ -29,8 +29,8 @@ const EventCards = ({ title, image, slug, location, date, time }: props) => {
       <Image
         src={image}
         alt={title}
-        width={410}
-        height={300}
+        // width={410}
+        // height={300}
         className="poster"
       />
 

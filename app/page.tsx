@@ -1,6 +1,25 @@
+import { Suspense } from "react";
 import ExploreButton from "./component/btn";
 import EventCards from "@/components/EventCards";
-import { events } from "@/lib/constants";
+import type { FeaturedEvent } from "@/types/event";
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
+const FeaturedEvents = async () => {
+  const response = await fetch(`${BASE_URL}/api/events`);
+  const { events }: { events: FeaturedEvent[] } = await response.json();
+
+  return (
+    <ul className="events">
+      {events.length > 0 &&
+        events.map((event) => (
+          <li key={event.title}>
+            <EventCards {...event} />
+          </li>
+        ))}
+    </ul>
+  );
+};
 
 const page = () => {
   return (
@@ -15,13 +34,15 @@ const page = () => {
 
       <div className="mt-20 space-y-7">
         <h3>Featured Events </h3>
-        <ul className="events">
-          {events.map((event) => (
-            <li key={event.title}>
-              <EventCards {...event} />
-            </li>
-          ))}
-        </ul>
+        <Suspense
+          fallback={
+            <ul className="events" aria-busy="true">
+              <li>Loading events...</li>
+            </ul>
+          }
+        >
+          <FeaturedEvents />
+        </Suspense>
       </div>
     </section>
   );

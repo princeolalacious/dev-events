@@ -3,7 +3,7 @@ import { Schibsted_Grotesk, Martian_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
-import Navbar from "../Component/Navbar";
+import Navbar from "../component/Navbar";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
