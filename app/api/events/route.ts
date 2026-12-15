@@ -76,7 +76,11 @@ export async function POST(req: NextRequest) {
     }>((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
-          { resource_type: "image", folder: "DevEvent" },
+          {
+            resource_type: "image",
+            folder: "DevEvent",
+            allowed_formats: ["jpg", "jpeg", "png", "webp", "gif", "avif"],
+          },
           (error, result) => {
             if (error) {
               reject(error);
