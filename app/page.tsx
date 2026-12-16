@@ -13,7 +13,7 @@ const FeaturedEvents = async () => {
     <ul className="events">
       {events.length > 0 &&
         events.map((event) => (
-          <li key={event.title}>
+          <li key={event.title} className="list-none">
             <EventCards {...event} />
           </li>
         ))}
@@ -25,7 +25,7 @@ const page = () => {
   return (
     <section>
       <h1 className="text-center">
-        The Hub For Every Dev <br /> Event You Can't Miss
+        The Hub For Every Dev <br /> Event You Can&apos;t Miss
       </h1>
       <p className="text-center mt-5">
         Hackathons, Meetups and Conferences, All in one Place{" "}
@@ -37,7 +37,7 @@ const page = () => {
         <Suspense
           fallback={
             <ul className="events" aria-busy="true">
-              <li>Loading events...</li>
+              <li className="list-none">Loading events...</li>
             </ul>
           }
         >

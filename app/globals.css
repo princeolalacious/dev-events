@@ -201,7 +201,7 @@
     }
 
     .details {
-      @apply flex w-full flex-col lg:flex-row gap-12 items-start mt-12 max-lg:items-center;
+      @apply flex w-full flex-col md:flex-row gap-12 items-start mt-12 md:items-start;
 
       .content {
         @apply flex flex-[2] flex-col gap-8 max-lg:w-full;
@@ -209,20 +209,20 @@
         .banner {
           @apply max-h-[457px] w-full rounded-lg object-cover;
         }
+      }
 
-        .agenda {
-          @apply flex flex-col gap-2;
+      .agenda {
+        @apply flex flex-col gap-2;
 
-          ul {
-            li {
-              @apply text-light-100 text-lg max-sm:text-sm;
-            }
+        ul {
+          li {
+            @apply text-light-100 text-lg max-sm:text-sm;
           }
         }
       }
 
       .booking {
-        @apply flex-1 w-full p-4 border-l border-gray-700;
+        @apply flex-1 w-full border-t border-gray-700 p-4 md:w-auto md:border-t-0 md:border-l;
 
         .signup-card {
           @apply bg-dark-100 border-dark-200 card-shadow flex w-full flex-col gap-6 rounded-[10px] border px-5 py-6;
