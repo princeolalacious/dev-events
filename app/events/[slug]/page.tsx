@@ -1,9 +1,47 @@
-import icon from "lucide-react/icons/";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { json } from "stream/consumers";
+import BookEvent from "@/component/bookevent";
+import EventCard from "@/components/EventCards";
+import { getSimilarEventBySlug } from "@/lib/actions/event.actions";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
+type EventResponse = {
+  event?: {
+    description: string;
+    image: string;
+    overview: string;
+    time: string;
+    date: string;
+    location: string;
+    mode: string;
+    audience: string;
+    agenda?: string[] | string;
+    tags?: string[] | string;
+    organizer: string;
+  };
+};
+
+const bookings = 10;
+
+const parseStringArray = (value: string[] | string | undefined): string[] => {
+  if (Array.isArray(value)) return value;
+  if (!value) return [];
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (
+      Array.isArray(parsed) &&
+      parsed.every((item): item is string => typeof item === "string")
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Treat plain text as a single item for records saved before JSON arrays.
+  }
+
+  return [value];
+};
 
 const EventDetails = ({
   icon,
@@ -31,29 +69,44 @@ const EventAgenda = ({ agendaItems }: { agendaItems: string[] }) => (
   </div>
 );
 
+const EventTags = ({ tags }: { tags: string[] }) => (
+  <div className="flex flex-row-gap-1.5">
+    {tags.map((tag) => (
+      <div className="pill" key={tag}>
+        {tag}
+      </div>
+    ))}
+  </div>
+);
+
 const EventDetailsPage = async ({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) => {
   const { slug } = await params;
+  const similarEvents = await getSimilarEventBySlug(slug);
 
   const request = await fetch(`${BASE_URL}/api/events/${slug}`);
+  const { event }: EventResponse = await request.json();
+  if (!request.ok || !event) notFound();
+
   const {
-    event: {
-      description,
-      image,
-      overview,
-      time,
-      date,
-      location,
-      mode,
-      audience,
-      agenda,
-      Organizer,
-    },
-  } = await request.json();
-  if (!description) return notFound;
+    description,
+    image,
+    overview,
+    time,
+    date,
+    location,
+    mode,
+    audience,
+    agenda,
+    tags,
+    organizer,
+  } = event;
+
+  const agendaItems = parseStringArray(agenda);
+  const tagItems = parseStringArray(tags);
 
   return (
     <section id="event">
@@ -64,7 +117,7 @@ const EventDetailsPage = async ({
         <p className="mt-5">{description}</p>
       </div>
 
-      <div>
+      <div className="details">
         {/*Left side - event content */}
         <div className="content">
           <Image
@@ -96,158 +149,46 @@ const EventDetailsPage = async ({
               label={audience}
             />
 
-            <EventAgenda agendaItems={JSON.parse(agenda[0])} />
+            <EventAgenda agendaItems={agendaItems} />
 
             <section className="flex-col-gap-2">
               <h2>About the Organizer</h2>
-              <p>Organizer</p>
+              <p>{organizer}</p>
             </section>
+
+            <EventTags tags={tagItems} />
           </section>
         </div>
+
         {/*Right side - event content */}
         <aside className="booking">
-          <p className="text-lg font-semibold">Book Event</p>
+          <div className="signup-card">
+            <h2>Book Your Spot</h2>
+            {bookings > 0 ? (
+              <p className="text-sm">
+                Join {bookings} people who have already booked their spot
+              </p>
+            ) : (
+              <p>Be the first to book your spot!</p>
+            )}
+          </div>
+          <BookEvent />
         </aside>
+      </div>
+
+      <div className="flex w-full flex-col gap-4 pt-20">
+        <h2>Similar Events</h2>
+        <div className="events">
+          {similarEvents.length > 0 &&
+            similarEvents.map((similarEvent) => (
+              <EventCard key={similarEvent._id.toString()} {...similarEvent} />
+            ))}
+        </div>
       </div>
     </section>
   );
 };
 
+<BookEvent />;
+
 export default EventDetailsPage;
-
-// import { Suspense } from "react";
-// import Image from "next/image";
-// import { notFound } from "next/navigation";
-// import { connection } from "next/server";
-// import { connectToDatabase } from "@/lib/mongodb";
-// import { Event } from "@/database/event.model";
-
-// type EventDetailsPageProps = {
-//   params: Promise<{ slug: string }>;
-// };
-
-// const monthNames = [
-//   "January",
-//   "February",
-//   "March",
-//   "April",
-//   "May",
-//   "June",
-//   "July",
-//   "August",
-//   "September",
-//   "October",
-//   "November",
-//   "December",
-// ] as const;
-
-// function formatEventDate(value: string): string {
-//   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-//   if (!match) return value;
-
-//   const [, year, monthValue, dayValue] = match;
-//   const month = monthNames[Number(monthValue) - 1];
-//   const day = Number(dayValue);
-//   if (!month || day < 1 || day > 31) return value;
-
-//   return `${month} ${day}, ${year}`;
-// }
-
-// async function EventDetails({ params }: EventDetailsPageProps) {
-//   const { slug } = await params;
-//   await connection();
-//   await connectToDatabase();
-
-//   const event = await Event.findOne({ slug }).lean().exec();
-//   if (!event) notFound();
-
-//   return (
-//     <>
-//       <header className="header">
-//         <h1>{event.title}</h1>
-//         <p>{event.description}</p>
-//       </header>
-
-//       <div className="details">
-//         <article className="content">
-//           <Image
-//             src={event.image}
-//             alt={event.title}
-//             width={1200}
-//             height={600}
-//             className="banner"
-//             style={{ height: "auto" }}
-//           />
-
-//           <section className="flex-col-gap-2">
-//             <h2>Overview</h2>
-//             <p>{event.overview}</p>
-//           </section>
-//         </article>
-
-//         <aside className="booking">
-//           <div className="signup-card">
-//             <h2>Event Details</h2>
-//             <div className="flex-col-gap-2">
-//               <p>
-//                 <strong>Date:</strong>{" "}
-//                 <time dateTime={event.date}>{formatEventDate(event.date)}</time>
-//               </p>
-//               <p>
-//                 <strong>Time:</strong> {event.time}
-//               </p>
-//               <p>
-//                 <strong>Venue:</strong> {event.venue}
-//               </p>
-//               <p>
-//                 <strong>Location:</strong> {event.location}
-//               </p>
-//               <p>
-//                 <strong>Mode:</strong> {event.mode}
-//               </p>
-//               <p>
-//                 <strong>Audience:</strong> {event.audience}
-//               </p>
-//               <p>
-//                 <strong>Organizer:</strong> {event.organizer}
-//               </p>
-//             </div>
-
-//             <section className="agenda">
-//               <h2>Agenda</h2>
-//               <ul>
-//                 {event.agenda.map((item, index) => (
-//                   <li key={`${item}-${index}`}>{item}</li>
-//                 ))}
-//               </ul>
-//             </section>
-
-//             <div className="flex flex-wrap gap-2">
-//               {event.tags.map((tag, index) => (
-//                 <span className="pill" key={`${tag}-${index}`}>
-//                   {tag}
-//                 </span>
-//               ))}
-//             </div>
-//           </div>
-//         </aside>
-//       </div>
-//     </>
-//   );
-// }
-
-// export default function EventDetailsPage({ params }: EventDetailsPageProps) {
-//   return (
-//     <section id="event">
-//       <Suspense
-//         fallback={
-//           <div className="header" aria-busy="true">
-//             <p role="status">Loading event details...</p>
-//           </div>
-//         }
-//       >
-//         <EventDetails params={params} />
-//       </Suspense>
-//     </section>
-//   );
-// }
