@@ -1,5 +1,5 @@
 "use server";
-import Booking from "@/database/booking.model";
+import { Booking } from "@/database/booking.model";
 import { connectToDatabase } from "./mongodb";
 
 export const creatBooking = async ({

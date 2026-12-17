@@ -10,7 +10,7 @@ const posthogAssetsHost = posthogHost?.replace(
 );
 
 const nextConfig: NextConfig = {
-  typescript:{
+  typescript: {
     ignoreBuildErrors: true,
   },
   cacheComponents: true,
