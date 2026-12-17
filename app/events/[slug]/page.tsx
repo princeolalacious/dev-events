@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import BookEvent from "@/component/bookevent";
+import BookEvent from "@/Component/bookevent";
 import EventCard from "@/components/EventCards";
 import { getSimilarEventBySlug } from "@/lib/actions/event.actions";
 
@@ -16,6 +17,7 @@ type EventResponse = {
     location: string;
     mode: string;
     audience: string;
+    registrationUrl?: string;
     agenda?: string[] | string;
     tags?: string[] | string;
     organizer: string;
@@ -79,7 +81,7 @@ const EventTags = ({ tags }: { tags: string[] }) => (
   </div>
 );
 
-const EventDetailsPage = async ({
+const EventDetailsContent = async ({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -103,6 +105,7 @@ const EventDetailsPage = async ({
     agenda,
     tags,
     organizer,
+    registrationUrl,
   } = event;
 
   const agendaItems = parseStringArray(agenda);
@@ -112,7 +115,7 @@ const EventDetailsPage = async ({
     <section id="event">
       <div id="header">
         <h1>
-          Event Desription: <br /> {slug}
+          Event Description: <br /> {slug}
         </h1>
         <p className="mt-5">{description}</p>
       </div>
@@ -172,7 +175,7 @@ const EventDetailsPage = async ({
               <p>Be the first to book your spot!</p>
             )}
           </div>
-          <BookEvent />
+          <BookEvent registrationUrl={registrationUrl} />
         </aside>
       </div>
 
@@ -189,6 +192,14 @@ const EventDetailsPage = async ({
   );
 };
 
-<BookEvent />;
+const EventDetailsPage = ({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) => (
+  <Suspense fallback={<p className="text-light-100">Loading event...</p>}>
+    <EventDetailsContent params={params} />
+  </Suspense>
+);
 
 export default EventDetailsPage;

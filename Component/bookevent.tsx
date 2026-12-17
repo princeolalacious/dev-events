@@ -1,41 +1,33 @@
-"use client";
-import { useState } from "react";
+const BookEvent = ({ registrationUrl }: { registrationUrl?: string }) => {
+  let safeRegistrationUrl: string | undefined;
 
-const BookEvent = () => {
-  const [email, setEmail] = useState("");
-
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setTimeout(() => {
-      setSubmitted(true);
-    }, 1000);
-  };
+  if (registrationUrl) {
+    try {
+      const parsedUrl = new URL(registrationUrl);
+      if (parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:") {
+        safeRegistrationUrl = parsedUrl.toString();
+      }
+    } catch {
+      safeRegistrationUrl = undefined;
+    }
+  }
 
   return (
     <div id="book-event">
-      {submitted ? (
-        <p className="text-sm">Thank you for signing up</p>
+      {safeRegistrationUrl ? (
+        <a
+          className="registration-link"
+          href={safeRegistrationUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Register with organizer
+        </a>
       ) : (
-        <form onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              id="email"
-              placeholder="Enter you Email Address"
-            />
-          </div>
-
-          <button type="submit" className="button-submit">
-            Submit
-          </button>
-        </form>
+        <p>The organizer has not provided a registration link.</p>
       )}
     </div>
   );
 };
+
 export default BookEvent;

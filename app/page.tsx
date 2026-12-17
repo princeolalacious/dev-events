@@ -1,11 +1,14 @@
 import { Suspense } from "react";
-import ExploreButton from "./component/btn";
+import Link from "next/link";
 import EventCards from "@/components/EventCards";
 import type { FeaturedEvent } from "@/types/event";
+import { cacheLife } from "next/cache";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const FeaturedEvents = async () => {
+  "use cache";
+  cacheLife("hours");
   const response = await fetch(`${BASE_URL}/api/events`);
   const { events }: { events: FeaturedEvent[] } = await response.json();
 
@@ -30,9 +33,11 @@ const page = () => {
       <p className="text-center mt-5">
         Hackathons, Meetups and Conferences, All in one Place{" "}
       </p>
-      <ExploreButton />
+      <Link className="primary-link mx-auto mt-4" href="/events">
+        Browse all worldwide events
+      </Link>
 
-      <div className="mt-20 space-y-7">
+      <div id="events" className="mt-20 space-y-7">
         <h3>Featured Events </h3>
         <Suspense
           fallback={

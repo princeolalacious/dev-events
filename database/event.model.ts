@@ -8,6 +8,7 @@ interface EventRecord {
   description: string;
   overview: string;
   image: string;
+  registrationUrl?: string;
   venue: string;
   location: string;
   date: string;
@@ -78,6 +79,7 @@ const eventSchema = new Schema<EventRecord>(
     description: { type: String, required: true, trim: true, minlength: 1 },
     overview: { type: String, required: true, trim: true, minlength: 1 },
     image: { type: String, required: true, trim: true, minlength: 1 },
+    registrationUrl: { type: String, trim: true },
     venue: { type: String, required: true, trim: true, minlength: 1 },
     location: { type: String, required: true, trim: true, minlength: 1 },
     date: { type: String, required: true, trim: true, minlength: 1 },

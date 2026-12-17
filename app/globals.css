@@ -13,6 +13,7 @@
   --radius: 0.625rem;
   --background: #030708;
   --foreground: #ffffff;
+  --button-background: #5EE0C8;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -80,6 +81,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-button-background: var(--button-background);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -139,11 +141,13 @@
     }
   }
 
-  #explore-btn {
-    @apply border-dark-200 bg-dark-100 flex w-fit cursor-pointer  rounded-full border px-8 py-3.5 max-sm:w-full text-center;
+  .explore-link {
+    svg {
+      @apply h-4 w-4 stroke-current;
 
-    a {
-      @apply flex-center gap-2 text-center w-full;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
     }
   }
 
@@ -163,8 +167,182 @@
     }
 
     ul {
-      @apply flex flex-row items-center gap-6;
+      @apply flex list-none flex-row items-center gap-6;
     }
+  }
+
+  .primary-link {
+    @apply inline-flex w-fit items-center justify-center rounded-full bg-button-background px-6 py-3 font-semibold text-black transition hover:bg-button-background/90;
+  }
+
+  .primary-action-color {
+    @apply bg-button-background text-black hover:bg-button-background/90;
+  }
+
+  .page-heading {
+    @apply text-gradient text-4xl font-semibold max-sm:text-3xl;
+  }
+
+  .page-intro {
+    @apply mt-4 text-light-100;
+  }
+
+  .page-intro-block {
+    @apply mb-12 flex flex-col items-start gap-4;
+  }
+
+  .event-section {
+    @apply mt-14 space-y-6;
+
+    h2 {
+      @apply font-schibsted-grotesk text-2xl font-bold;
+    }
+  }
+
+  .section-heading-row {
+    @apply flex flex-wrap items-center justify-between gap-4;
+  }
+
+  .conference-grid {
+    @apply grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .conference-card {
+    @apply flex flex-col gap-4 rounded-lg border border-border-dark bg-dark-100 p-5;
+
+    h3 {
+      @apply text-xl font-semibold text-white;
+    }
+  }
+
+  .conference-topline {
+    @apply flex flex-wrap justify-between gap-2 text-sm text-light-200;
+  }
+
+  .conference-location {
+    @apply text-light-100;
+  }
+
+  .conference-topics {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .conference-link,
+  .source-link {
+    @apply font-semibold text-primary underline-offset-4 hover:underline;
+  }
+
+  .source-attribution,
+  .empty-state {
+    @apply text-sm text-light-200;
+  }
+
+  .source-attribution a {
+    @apply text-primary underline;
+  }
+
+  .event-form {
+    @apply mt-8 flex flex-col gap-5;
+
+    label {
+      @apply flex flex-col gap-2 text-sm text-light-100;
+    }
+
+    input[type="file"] {
+      @apply file:mr-4 file:rounded-md file:border-0 file:bg-button-background file:px-4 file:py-2 file:font-semibold file:text-black;
+    }
+  }
+
+  .form-submit {
+    @apply w-full cursor-pointer rounded-md px-5 py-3 font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .form-feedback {
+    @apply rounded-md border border-red-500/50 bg-red-950/40 p-3 text-sm text-red-200;
+  }
+
+  .form-help {
+    @apply text-sm text-light-200;
+  }
+
+  .site-footer {
+    @apply relative mt-20 overflow-hidden border-t border-border-dark bg-dark-100/70;
+
+    &::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 25%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      content: "";
+      animation: footer-line-roll 6s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::before {
+        width: 100%;
+        background: var(--primary);
+        animation: none;
+      }
+    }
+  }
+
+  .footer-content {
+    @apply container mx-auto flex flex-col gap-5 px-5 pt-8 pb-10 text-sm text-light-200 sm:px-10;
+
+    nav {
+      @apply flex flex-wrap gap-5;
+    }
+
+    a {
+      @apply hover:text-primary;
+    }
+
+    p a {
+      @apply text-primary underline underline-offset-4;
+    }
+  }
+
+  .footer-bottom {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .back-to-top {
+    @apply relative ml-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-button-background bg-button-background text-black transition hover:bg-button-background/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+
+    svg {
+      @apply h-5 w-5 stroke-current;
+
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+  }
+
+  .back-to-top-tooltip {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.5rem);
+    transform: translateY(-50%);
+    border-radius: 0.375rem;
+    background: var(--color-dark-200);
+    padding: 0.375rem 0.5rem;
+    color: white;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .back-to-top:hover .back-to-top-tooltip,
+  .back-to-top:focus-visible .back-to-top-tooltip {
+    opacity: 1;
+  }
+
+  .footer-brand {
+    @apply text-lg font-bold text-white;
   }
 
   .events {
@@ -252,22 +430,20 @@
   }
 
   #book-event {
-    @apply flex flex-col gap-6;
+    @apply flex flex-col gap-4;
+  }
 
-    form {
-      @apply flex flex-col gap-6;
+  .registration-link {
+    @apply flex w-full cursor-pointer items-center justify-center rounded-[6px] bg-button-background px-4 py-2.5 text-lg font-semibold text-black transition hover:bg-button-background/90;
+  }
+}
 
-      div {
-        @apply flex flex-col gap-2;
+@keyframes footer-line-roll {
+  from {
+    transform: translateX(-100%);
+  }
 
-        input {
-          @apply bg-dark-200 rounded-[6px] px-5 py-2.5;
-        }
-      }
-
-      button {
-        @apply bg-primary hover:bg-primary/90 w-full cursor-pointer items-center justify-center rounded-[6px] px-4 py-2.5 text-lg font-semibold text-black;
-      }
-    }
+  to {
+    transform: translateX(400%);
   }
 }
