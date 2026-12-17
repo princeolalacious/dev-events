@@ -4,11 +4,11 @@ import posthog from "posthog-js";
 
 const ExploreButton = () => {
   return (
-    <button
-      type="button"
-      id="explore-btn"
+    <a
+      href="https://confs.tech"
+      target="_blank"
+      rel="noreferrer"
       onClick={() => {
-        console.log("Click");
         if (
           process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim() &&
           process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim()
@@ -16,12 +16,13 @@ const ExploreButton = () => {
           posthog.capture("explore_events_clicked");
         }
       }}
-      className="mx-auto  mt-7"
+      className="explore-link primary-action-color primary-link mx-auto mt-7 gap-2"
     >
-      <a href="#events">
-        Explore Events <img src="/icons/arrow-down.svg" alt="arrow-down" />
-      </a>
-    </button>
+      Explore Events
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+        <path d="M7 17 17 7M7 7h10v10" />
+      </svg>
+    </a>
   );
 };
 

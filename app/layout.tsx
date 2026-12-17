@@ -3,7 +3,8 @@ import { Schibsted_Grotesk, Martian_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
-import Navbar from "../component/Navbar";
+import Navbar from "../Component/Navbar";
+import Footer from "../Component/Footer";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body
+        id="top"
         className={cn(
           "min-h-screen",
           "antialiased",
@@ -56,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
 
         <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );

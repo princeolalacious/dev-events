@@ -64,6 +64,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const registrationUrl = formData.get("registrationUrl");
+    if (registrationUrl !== null && typeof registrationUrl !== "string") {
+      return NextResponse.json(
+        { message: "Registration URL must be a text field." },
+        { status: 400 },
+      );
+    }
+    if (registrationUrl?.trim()) {
+      try {
+        const parsedUrl = new URL(registrationUrl);
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+          throw new Error("Unsupported protocol.");
+        }
+      } catch {
+        return NextResponse.json(
+          { message: "Registration URL must be a valid HTTP or HTTPS URL." },
+          { status: 400 },
+        );
+      }
+    }
+
     await new Event(event).validate({ pathsToSkip: ["image"] });
 
     const file = imageField;
