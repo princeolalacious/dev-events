@@ -3,7 +3,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 ## Getting Started
 
 Copy `.env.example` to `.env.local` and set `MONGODB_URI`. Event image uploads also
-require a Cloudinary URL. `NEXT_PUBLIC_BASE_URL` should point to this app.
+require a Cloudinary URL.
 
 First, run the development server:
 
