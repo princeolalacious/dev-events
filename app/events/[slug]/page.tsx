@@ -1,28 +1,12 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import BookEvent from "@/Component/bookevent";
 import EventCard from "@/components/EventCards";
+import { Event } from "@/database/event.model";
+import { connectToDatabase } from "@/lib/mongodb";
 import { getSimilarEventBySlug } from "@/lib/actions/event.actions";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
-
-type EventResponse = {
-  event?: {
-    description: string;
-    image: string;
-    overview: string;
-    time: string;
-    date: string;
-    location: string;
-    mode: string;
-    audience: string;
-    registrationUrl?: string;
-    agenda?: string[] | string;
-    tags?: string[] | string;
-    organizer: string;
-  };
-};
 
 const bookings = 10;
 
@@ -87,11 +71,13 @@ const EventDetailsContent = async ({
   params: Promise<{ slug: string }>;
 }) => {
   const { slug } = await params;
-  const similarEvents = await getSimilarEventBySlug(slug);
-
-  const request = await fetch(`${BASE_URL}/api/events/${slug}`);
-  const { event }: EventResponse = await request.json();
-  if (!request.ok || !event) notFound();
+  await connection();
+  await connectToDatabase();
+  const [event, similarEvents] = await Promise.all([
+    Event.findOne({ slug }).lean().exec(),
+    getSimilarEventBySlug(slug),
+  ]);
+  if (!event) notFound();
 
   const {
     description,

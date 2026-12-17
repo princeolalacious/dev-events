@@ -1,16 +1,30 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Event } from "@/database/event.model";
+import { connectToDatabase } from "@/lib/mongodb";
 import EventCards from "@/components/EventCards";
 import type { FeaturedEvent } from "@/types/event";
-import { cacheLife } from "next/cache";
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const FeaturedEvents = async () => {
-  "use cache";
-  cacheLife("hours");
-  const response = await fetch(`${BASE_URL}/api/events`);
-  const { events }: { events: FeaturedEvent[] } = await response.json();
+  await connection();
+  await connectToDatabase();
+
+  const eventRecords = await Event.find()
+    .select("title image slug location date time")
+    .sort({ createdAt: -1 })
+    .lean()
+    .exec();
+  const events: FeaturedEvent[] = eventRecords.map(
+    ({ title, image, slug, location, date, time }) => ({
+      title,
+      image,
+      slug,
+      location,
+      date,
+      time,
+    }),
+  );
 
   return (
     <ul className="events">
