@@ -2,10 +2,13 @@ import { Suspense } from "react";
 import ExploreButton from "./component/btn";
 import EventCards from "@/components/EventCards";
 import type { FeaturedEvent } from "@/types/event";
+import { cacheLife } from "next/cache";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 
 const FeaturedEvents = async () => {
+  "use cache";
+  cacheLife("hours");
   const response = await fetch(`${BASE_URL}/api/events`);
   const { events }: { events: FeaturedEvent[] } = await response.json();
 

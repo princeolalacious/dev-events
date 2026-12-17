@@ -112,7 +112,7 @@ const EventDetailsPage = async ({
     <section id="event">
       <div id="header">
         <h1>
-          Event Desription: <br /> {slug}
+          Event Description: <br /> {slug}
         </h1>
         <p className="mt-5">{description}</p>
       </div>
