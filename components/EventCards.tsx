@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import posthog from "posthog-js";
+import { displayEventTime } from "@/lib/events/display-time";
 import type { FeaturedEvent } from "@/types/event";
 
 const EventCards = ({
@@ -53,7 +54,7 @@ const EventCards = ({
 
         <div className="flex flex-row gap-2">
           <Image src="/icons/clock.svg" alt="location" width={14} height={14} />
-          <p>{time}</p>
+          <p>{displayEventTime(time)}</p>
         </div>
       </div>
     </Link>
