@@ -7,6 +7,7 @@ import EventCard from "@/components/EventCards";
 import { Event } from "@/database/event.model";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSimilarEventBySlug } from "@/lib/actions/event.actions";
+import { displayEventTime } from "@/lib/events/display-time";
 
 const bookings = 10;
 
@@ -129,7 +130,11 @@ const EventDetailsContent = async ({
               alt="calendar"
               label={date}
             />
-            <EventDetails icon="/icons/clock.svg" alt="clock" label={time} />
+            <EventDetails
+              icon="/icons/clock.svg"
+              alt="clock"
+              label={displayEventTime(time)}
+            />
             <EventDetails icon="/icons/pin.svg" alt="pin" label={location} />
             <EventDetails icon="/icons/mode.svg" alt="mode" label={mode} />
             <EventDetails
