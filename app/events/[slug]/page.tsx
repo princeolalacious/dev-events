@@ -8,6 +8,7 @@ import { Event } from "@/database/event.model";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSimilarEventBySlug } from "@/lib/actions/event.actions";
 import { displayEventTime } from "@/lib/events/display-time";
+import { formatEventDate } from "@/lib/events/format-date";
 
 const bookings = 10;
 
@@ -128,7 +129,7 @@ const EventDetailsContent = async ({
             <EventDetails
               icon="/icons/calendar.svg"
               alt="calendar"
-              label={date}
+              label={formatEventDate(date)}
             />
             <EventDetails
               icon="/icons/clock.svg"

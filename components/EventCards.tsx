@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import posthog from "posthog-js";
 import { displayEventTime } from "@/lib/events/display-time";
+import { formatEventDate } from "@/lib/events/format-date";
 import type { FeaturedEvent } from "@/types/event";
 
 const EventCards = ({
@@ -45,11 +46,11 @@ const EventCards = ({
         <div className="flex flex-row gap-2">
           <Image
             src="/icons/calendar.svg"
-            alt="location"
+            alt=""
             width={14}
             height={14}
           />
-          <p>{date}</p>
+          <p>{formatEventDate(date)}</p>
         </div>
 
         <div className="flex flex-row gap-2">
